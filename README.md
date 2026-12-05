@@ -1,57 +1,63 @@
-# Lab 04 : Form, Validation and Session state.
+## Content
 
-## Project Theme
+# EduRisk Analytics Backend API
 
-EduRisk Analytics
+This is the Lab 08 FastAPI backend for EduRisk Analytics.
 
 ## Description
 
-This Streamlit app is a frontend prototype for student academic monitoring.
+This backend provides basic API endpoints for student records and dashboard summaries.
 
-This lab continues from Lab 02, Lab 03 and moves the student dataset out of app.py into students.csv.
-
-The app loads CSV data using Pandas and displays it in a cleaner Streamlit dashboard layout.
-
-## Features
-
-- Sidebar navigation
-- Home page
-- Dashboard page
-- Student Data page
-- Risk Checker page
-- About page
-- Student dataset stored in students.csv
-- CSV data loading with Pandas
-- Missing CSV file error handling
-- Risk level calculation
-- Dashboard metrics
-- Student records table
-- Student score chart
-- Course count chart
-- Data inspection section
-- Ethics reminder
-
-## Tools Used
+## Tools
 
 - Python
-- Streamlit
-- Pandas
-- Plotly
-- VS Code
-
-## Required Files
-
-- app.py
-- students.csv
-- requirements.txt
-- README.md
+- FastAPI
+- Uvicorn
+- Swagger UI
 
 ## How to Run
 
-streamlit run app.py
+```bash
+uvicorn main:app --reload
+```
 
-## Student Information
+## Local API URL
 
-Name: San sotheayuth<br>
-Student ID: 000073137<br>
-Class: M2
+```text
+http://127.0.0.1:8000
+```
+
+## Swagger Documentation
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API home information |
+| GET | `/students` | Get all students |
+| GET | `/summary` | Get dashboard summary |
+| GET | `/students/{student_id}` | Get one student by ID |
+| GET | `/courses/{course_name}` | Get students by course |
+| GET | `/filter-students` | Filter students using query parameters |
+
+## Example Query URLs
+
+```text
+/filter-students?course=Python
+/filter-students?risk_level=High%20Risk
+/filter-students?course=Web%20App&risk_level=High%20Risk
+```
+
+## Course Note
+
+This lab focuses on GET endpoints, routing, JSON responses, path parameters, query parameters, and Swagger UI.
+
+Pydantic schemas, POST requests, database integration, authentication, testing, and ML model serving will be covered in later labs.
+
+## Expected Result
+
+Your backend project has clear documentation.
