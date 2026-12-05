@@ -6,7 +6,7 @@ import plotly.express as px
 # PAGE CONFIG
 # =============================================================
 st.set_page_config(
-    page_title="EduRisk Analytics - Lab 04",
+    page_title="EduRisk Analytics - Lab 05",
     page_icon="🎓",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -251,11 +251,7 @@ with st.sidebar:
         label_visibility="collapsed",
     )
 
-    st.markdown("----------------------------------")
-    st.markdown("----------------------------------")
-    st.markdown("----------------------------------")
-    st.markdown("----------------------------------")
-    st.markdown("----------------------------------")
+    st.markdown("---")
     st.caption("Web App Development for Data Science")
 
 # =============================================================
@@ -263,198 +259,207 @@ with st.sidebar:
 # =============================================================
 if selected_page == "Home":
     header(
-        "EduRisk Analytics",
-        "Frontend Prototype with CSV Data Loading",
+        "🧑‍🎓 EduRisk Analytics",
+        "Student performance insights through interactive visualizations.",
     )
-    st.write("Welcome to Lab 04.")
     st.write(
-        "In this lab, the app loads Student Data from students.csv "
-        "using Pandas instead of storing data directly inside app.py."
+        "Explore filtered course and risk summaries, compare student metrics, "
+        "and review academic risk checks."
     )
-    st.success("Lab 04 app is running successfully!")
 
-    st.markdown("####")
     c1, c2, c3 = st.columns(3)
     with c1:
-            st.markdown(
+        st.markdown(
             """<div class="feature-card">
             <h4>Interactive Dashboard</h4>
-            <p>Filter students by course, risk level, attendance, and score.</p>
+            <p>Filter students by course, risk level, and minimum attendance.</p>
             </div>""",
             unsafe_allow_html=True,
         )
     with c2:
-            st.markdown(
-                """<div class="feature-card">
-                <h4>Risk Checker</h4>
-                <p>Enter one student's score and attendance to get an instant risk result.</p>
-                </div>""",
-                unsafe_allow_html=True,
+        st.markdown(
+            """<div class="feature-card">
+            <h4>Risk Checker</h4>
+            <p>Enter one student's score and attendance to get an instant risk result.</p>
+            </div>""",
+            unsafe_allow_html=True,
         )
     with c3:
-            st.markdown(
-                """<div class="feature-card">
-                <h4>Export Data</h4>
-                <p>Download the filtered dataset as a CSV file for further analysis.</p>
-                </div>""",
-                unsafe_allow_html=True,
-            )
+        st.markdown(
+            """<div class="feature-card">
+            <h4>Grouped Insights</h4>
+            <p>Review course and risk summaries alongside interactive charts.</p>
+            </div>""",
+            unsafe_allow_html=True,
+        )
 
 # =============================================================
 # DASHBOARD
 # =============================================================
 elif selected_page == "Dashboard":
     header(
-        "Dashboard Prototype",
-        "This dashboard gives a quick overview of student performance using data loaded from students.csv.",
+        "Interactive Student Performance Dashboard",
+        "Filter student records, compare grouped summaries, and explore the results.",
     )
 
+    st.subheader("Dashboard Filters")
     with st.container(border=True):
-        f1, f2, f3, f4 = st.columns(4)
-        with f1:
-            selected_course = st.selectbox(
-                "Select Course",
-                ["All"] + list(students_df["Course"].unique())
-            )
-        with f2:
-            selected_risk = st.selectbox(
-                "Select Risk Level",
-                ["All", "Low Risk", "Medium Risk", "High Risk"]
-            )
-        with f3:
-            min_attendance = st.slider("Minimum Attendance", 0, 100, 0)
-        with f4:
-            min_score = st.slider("Minimum Score", 0, 100, 0)
+        filter_col1, filter_col2, filter_col3 = st.columns(3)
+
+        with filter_col1:
+            course_options = ["All"] + sorted(students_df["Course"].dropna().unique())
+            selected_course = st.selectbox("Filter by Course", course_options)
+
+        with filter_col2:
+            risk_options = ["All"] + sorted(students_df["Risk Level"].dropna().unique())
+            selected_risk = st.selectbox("Filter by Risk Level", risk_options)
+
+        with filter_col3:
+            minimum_attendance = st.slider("Minimum Attendance", 0, 100, 0)
 
     filtered_df = students_df.copy()
-
     if selected_course != "All":
         filtered_df = filtered_df[filtered_df["Course"] == selected_course]
-
     if selected_risk != "All":
         filtered_df = filtered_df[filtered_df["Risk Level"] == selected_risk]
+    filtered_df = filtered_df[filtered_df["Attendance"] >= minimum_attendance]
 
-    filtered_df = filtered_df[
-        filtered_df["Attendance"] >= min_attendance
-    ]
+    filtered_total_students = len(filtered_df)
+    if filtered_df.empty:
+        st.warning("No students match the selected filters. Please adjust the filters.")
 
-    filtered_df = filtered_df[
-        filtered_df["Score"] >= min_score
-    ]
-
-    total_students = len(filtered_df)
-
-    if len(filtered_df) > 0:
-        average_score = filtered_df["Score"].mean()
-        average_attendance = filtered_df["Attendance"].mean()
+    st.subheader("Filtered Dashboard Metrics")
+    if filtered_total_students > 0:
+        filtered_average_score = filtered_df["Score"].mean()
+        filtered_average_attendance = filtered_df["Attendance"].mean()
+        filtered_high_risk_students = (
+            filtered_df["Risk Level"] == "High Risk"
+        ).sum()
     else:
-        average_score = 0
-        average_attendance = 0
+        filtered_average_score = 0
+        filtered_average_attendance = 0
+        filtered_high_risk_students = 0
 
-    high_risk_students = filtered_df[
-        filtered_df["Risk Level"] == "High Risk"
-    ].shape[0]
+    # Display the filtered values in the dashboard's styled metric cards.
+    metric_col1, metric_col2, metric_col3, metric_col4 = st.columns(4)
+    with metric_col1:
+        kpi_card("Students", filtered_total_students, PRIMARY)
+    with metric_col2:
+        kpi_card("Average Score", round(filtered_average_score, 2), "#2563EB")
+    with metric_col3:
+        kpi_card(
+            "Average Attendance",
+            str(round(filtered_average_attendance, 2)) + "%",
+            "#7C3AED",
+        )
+    with metric_col4:
+        kpi_card("High Risk", int(filtered_high_risk_students), "#B91C1C")
 
-    tab_overview, tab_data, tab_charts = st.tabs(["Overview", "Data Table", "Charts"])
-
-    with tab_overview:
-        st.markdown("##### Dashboard Metrics")
-        k1, k2, k3, k4 = st.columns(4)
-        with k1:
-            kpi_card("Students", total_students, PRIMARY)
-        with k2:
-            kpi_card("Average Score", round(average_score, 2), "#2563EB")
-        with k3:
-            kpi_card("Average Attendance", str(round(average_attendance, 2)) + "%", "#7C3AED")
-        with k4:
-            kpi_card("High Risk", high_risk_students, "#B91C1C")
-
-    with tab_data:
-        show_data = st.checkbox("Show Filtered Dataset", True)
-
-        if show_data:
-            st.markdown("##### Student Records")
-            st.write("This table shows Student Data loaded from students.csv.")
-            if len(filtered_df) > 0:
-                st.dataframe(style_risk_table(filtered_df), width="stretch")
-            else:
-                st.warning("No students match the current filters.")
-
-            csv = filtered_df.to_csv(index=False)
-
-            st.download_button(
-                label="Download Filtered Data",
-                data=csv,
-                file_name="filtered_student_data.csv",
-                mime="text/csv"
+    st.subheader("Course Summary")
+    if filtered_total_students > 0:
+        course_summary = (
+            filtered_df.groupby("Course", dropna=False)
+            .agg(
+                Students=("Student Name", "count"),
+                Average_Score=("Score", "mean"),
+                Average_Attendance=("Attendance", "mean"),
+                Average_Study_Hours=("Study Hours", "mean"),
             )
+            .reset_index()
+            .rename(
+                columns={
+                    "Average_Score": "Average Score",
+                    "Average_Attendance": "Average Attendance",
+                    "Average_Study_Hours": "Average Study Hours",
+                }
+            )
+        )
+        summary_columns = [
+            "Average Score",
+            "Average Attendance",
+            "Average Study Hours",
+        ]
+        course_summary[summary_columns] = course_summary[summary_columns].round(2)
+        st.dataframe(course_summary, hide_index=False, width="stretch")
+    else:
+        st.info("No course summary available for the selected filters.")
+
+    st.subheader("Risk Level Summary")
+    if filtered_total_students > 0:
+        risk_summary = filtered_df["Risk Level"].value_counts().reset_index()
+        risk_summary.columns = ["Risk Level", "Students"]
+        st.dataframe(risk_summary, hide_index=False, width="stretch")
+    else:
+        st.info("No risk summary available for the selected filters.")
+
+    st.subheader("Streamlit Charts")
+    chart_col1, chart_col2 = st.columns(2)
+    with chart_col1:
+        st.write("Student Scores")
+        if filtered_total_students > 0:
+            score_chart = filtered_df.set_index("Student Name")["Score"]
+            st.bar_chart(score_chart)
         else:
-            st.info("Filtered dataset is hidden.")
+            st.info("No score chart available.")
 
-    with tab_charts:
-        st.markdown("##### Charts")
-        chart_col1, chart_col2, chart_col3 = st.columns(3)
+    with chart_col2:
+        st.write("Students by Course")
+        if filtered_total_students > 0:
+            course_count = filtered_df["Course"].value_counts()
+            st.bar_chart(course_count)
+        else:
+            st.info("No course count chart available.")
 
-        with chart_col1:
-            st.markdown("**Student Scores**")
-            if len(filtered_df) > 0:
-                fig_score = px.bar(
-                    filtered_df.sort_values("Score", ascending=False),
-                    x="Student Name", y="Score", color="Risk Level",
-                    color_discrete_map=RISK_COLORS,
-                    text="Score",
-                )
-                fig_score.add_hline(y=60, line_dash="dot", line_color="#B91C1C", opacity=0.5)
-                fig_score.add_hline(y=75, line_dash="dot", line_color="#A16207", opacity=0.5)
-                fig_score.update_layout(
-                    plot_bgcolor="white", margin=dict(t=10, b=10, l=10, r=10), height=360,
-                    legend_title_text="Risk Level",
-                )
-                st.plotly_chart(fig_score, width="stretch")
-            else:
-                st.warning("No data available for score chart.")
+    st.subheader("Interactive Plotly Charts")
+    plotly_col1, plotly_col2 = st.columns(2)
+    with plotly_col1:
+        st.write("Risk Level Distribution")
+        if filtered_total_students > 0:
+            risk_summary_chart = filtered_df["Risk Level"].value_counts().reset_index()
+            risk_summary_chart.columns = ["Risk Level", "Students"]
+            fig_risk = px.bar(
+                risk_summary_chart,
+                x="Risk Level",
+                y="Students",
+                color="Risk Level",
+                title="Risk Level Distribution",
+                color_discrete_map=RISK_COLORS,
+            )
+            st.plotly_chart(fig_risk, width="stretch")
+        else:
+            st.info("No risk distribution chart available.")
 
-        with chart_col2:
-            st.markdown("**Risk Level Distribution**")
-            if len(filtered_df) > 0:
-                risk_count = filtered_df["Risk Level"].value_counts().reset_index()
-                risk_count.columns = ["Risk Level", "Count"]
-                fig_risk = px.pie(
-                    risk_count, names="Risk Level", values="Count", hole=0.55,
-                    color="Risk Level", color_discrete_map=RISK_COLORS,
-                )
-                fig_risk.update_layout(margin=dict(t=10, b=10, l=10, r=10), height=360)
-                st.plotly_chart(fig_risk, width="stretch")
-            else:
-                st.warning("No data available for risk chart.")
+    with plotly_col2:
+        st.write("Student Scores by Risk Level")
+        if filtered_total_students > 0:
+            fig_score = px.bar(
+                filtered_df,
+                x="Student Name",
+                y="Score",
+                color="Risk Level",
+                title="Student Scores by Risk Level",
+                color_discrete_map=RISK_COLORS,
+            )
+            st.plotly_chart(fig_score, width="stretch")
+        else:
+            st.info("No score chart available.")
 
-        # New in Lab 03: course count chart
-        with chart_col3:
-            st.markdown("**Course Count**")
-            if len(filtered_df) > 0:
-                course_count = filtered_df["Course"].value_counts().reset_index()
-                course_count.columns = ["Course", "Count"]
-                fig_course = px.bar(
-                    course_count, x="Course", y="Count", text="Count",
-                    color_discrete_sequence=[PRIMARY],
-                )
-                fig_course.update_layout(
-                    plot_bgcolor="white", margin=dict(t=10, b=10, l=10, r=10), height=360,
-                )
-                st.plotly_chart(fig_course, width="stretch")
-            else:
-                st.warning("No data available for course chart.")
+    st.subheader("Filtered Student Records")
+    if filtered_total_students > 0:
+        st.dataframe(style_risk_table(filtered_df), width="stretch")
+    else:
+        st.info("No student records to display.")
 
-    st.info(
-        "Ethics Reminder: Academic monitoring should support students, "
-        "not label or punish them."
+    st.warning(
+        "Ethics Reminder: Visualizations should support students and guide "
+        "academic support decisions, not label or punish students."
     )
 
 # =============================================================
 # Student Data
 # =============================================================
 
-# Step 16: Keep the Student Data page from Lab 03
+# Student data page
 elif selected_page == "Student Data":
     header("Student Data", "This page displays and inspects the dataset loaded from students.csv.")
 
@@ -475,7 +480,6 @@ elif selected_page == "Student Data":
     with k4:
         kpi_card("High Risk Students", high_risk_students, "#B91C1C")
 
-    # New in Lab 03: data inspection
     st.markdown("####")
     st.markdown("##### Data Inspection")
     st.write("Rows and Columns:", students_df.shape)
@@ -591,12 +595,12 @@ elif selected_page == "Risk Checker":
 # =============================================================
 else:
     header("About", "Project and course information.")
-    st.write("This app is part of Lab 04.")
+    st.write("This app is part of Lab 05.")
     c1, c2 = st.columns([1.3, 1])
     with c1:
         st.write("**Course:** Web App Development for Data Science")
         st.write("**Project Theme:** EduRisk Analytics")
-        st.write("**Topic:** Forms, Validation and Session State")
+        st.write("**Topic:** Visualization and Interactivity")
 
         st.markdown("##### Tools Used")
         t1, t2, t3, t4 = st.columns(4)
@@ -611,8 +615,8 @@ else:
                 )
 
     st.info(
-        "This version improves the Risk Checker page using Streamlit forms, "
-        "input validation, and session state."
+        "This version improves the Dashboard with interactive filters, "
+        "grouped summaries, and Streamlit and Plotly charts."
     )
 
     st.warning(
